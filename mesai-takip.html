@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesai Takip</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --surface2: #EFEDE8;
+  --border: #E0DDD6;
+  --border2: #C8C4BB;
+  --text: #1A1916;
+  --text2: #6B6760;
+  --text3: #A8A49E;
+  --green: #2D6A4F;
+  --green-bg: #D8F3DC;
+  --red: #9B2335;
+  --red-bg: #FFE4E8;
+  --amber: #7D4A00;
+  --amber-bg: #FFF0CC;
+  --blue: #1A4E8A;
+  --blue-bg: #E0EEFF;
+  --holiday: #F0E6FF;
+  --holiday-border: #C9A8FF;
+  --holiday-text: #5B21B6;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.shell { max-width: 820px; margin: 0 auto; padding: 32px 20px 60px; }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+.header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+.header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* Year selector */
+.year-nav { display: flex; align-items: center; gap: 8px; }
+.year-nav button { width: 30px; height: 30px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; font-size: 14px; color: var(--text2); display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+.year-nav button:hover { background: var(--surface2); }
+.year-nav span { font-size: 15px; font-weight: 500; min-width: 48px; text-align: center; }
+
+/* Year summary */
+.year-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 28px; }
+.ycard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.ycard-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.ycard-val { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.ycard-val.pos { color: var(--green); }
+.ycard-val.neg { color: var(--red); }
+.ycard-val.neu { color: var(--text); }
+.ycard-val.amber { color: var(--amber); }
+
+/* Month grid */
+.month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 32px; }
+.mcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; box-shadow: var(--shadow); }
+.mcard:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.mcard.active { border-color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.mcard-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.mcard-name { font-size: 13px; font-weight: 500; }
+.mcard-days { font-size: 11px; color: var(--text3); }
+.mcard-net { font-size: 16px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.mcard-net.pos { color: var(--green); }
+.mcard-net.neg { color: var(--red); }
+.mcard-net.zero { color: var(--text3); }
+.mcard-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.mcard-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+.mcard-bar-fill.pos { background: var(--green); }
+.mcard-bar-fill.neg { background: var(--red); }
+
+/* Detail panel */
+.detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.detail-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.detail-header h2 { font-size: 16px; font-weight: 600; }
+.detail-summary { display: flex; gap: 20px; }
+.ds-item { text-align: right; }
+.ds-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+.ds-val { font-size: 14px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.ds-val.pos { color: var(--green); }
+.ds-val.neg { color: var(--red); }
+.ds-val.neu { color: var(--text); }
+
+/* Col headers */
+.col-headers { display: grid; grid-template-columns: 110px 1fr 64px 64px 90px 28px; gap: 8px; padding: 8px 20px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+.col-headers span { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+.col-headers span.right { text-align: right; }
+
+/* Day rows */
+.day-list { display: flex; flex-direction: column; }
+.day-row { display: grid; grid-template-columns: 110px 1fr 64px 64px 90px 28px; gap: 8px; align-items: center; padding: 7px 20px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.day-row:last-child { border-bottom: none; }
+.day-row:hover { background: var(--surface2); }
+.day-row.sunday { background: #FEFCF3; }
+.day-row.sunday:hover { background: #FDF7E0; }
+.day-row.holiday { background: var(--holiday); }
+.day-row.holiday:hover { background: #EAD8FF; }
+.day-row.holiday .day-name { color: var(--holiday-text); }
+.day-row.holiday .time-inp-wrap input,
+.day-row.holiday .break-inp { opacity: 0.4; pointer-events: none; }
+
+.day-name { font-size: 12px; color: var(--text2); font-weight: 400; }
+.day-name.today { color: var(--text); font-weight: 600; }
+.day-name.sunday-label { color: var(--amber); }
+
+.time-inp-wrap { display: flex; align-items: center; gap: 4px; }
+.time-inp-wrap input { width: 56px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-size: 12px; font-family: 'DM Mono', monospace; text-align: center; outline: none; padding: 0 4px; transition: border-color 0.15s; }
+.time-inp-wrap input:focus { border-color: var(--text); background: var(--surface); }
+.time-sep { font-size: 11px; color: var(--text3); }
+.break-inp { width: 54px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-size: 12px; font-family: 'DM Mono', monospace; text-align: center; outline: none; padding: 0 4px; transition: border-color 0.15s; }
+.break-inp:focus { border-color: var(--text); background: var(--surface); }
+
+.diff { font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace; text-align: right; }
+.diff.pos { color: var(--green); }
+.diff.neg { color: var(--red); }
+.diff.zero { color: var(--text3); }
+.diff.amber { color: var(--amber); }
+
+.row-actions { display: flex; align-items: center; gap: 4px; }
+.holiday-btn { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 4px; background: transparent; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; color: var(--text3); transition: all 0.15s; title: "Tatil"; }
+.holiday-btn:hover { border-color: var(--holiday-border); color: var(--holiday-text); background: var(--holiday); }
+.holiday-btn.active { border-color: var(--holiday-border); color: var(--holiday-text); background: var(--holiday); }
+.clear-btn { width: 22px; height: 22px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: var(--text3); display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: color 0.15s; }
+.clear-btn:hover { color: var(--red); }
+
+/* Badge */
+.badge { display: inline-block; font-size: 9px; font-weight: 600; padding: 1px 4px; border-radius: 3px; margin-left: 3px; background: var(--amber-bg); color: var(--amber); vertical-align: middle; }
+.badge.hol { background: var(--holiday); color: var(--holiday-text); }
+
+/* Info */
+.info-line { font-size: 11px; color: var(--text3); padding: 8px 20px; border-top: 1px solid var(--border); text-align: center; }
+
+@media (max-width: 600px) {
+  .year-summary { grid-template-columns: repeat(2, 1fr); }
+  .month-grid { grid-template-columns: repeat(2, 1fr); }
+  .col-headers, .day-row { grid-template-columns: 90px 1fr 52px 52px 76px 24px; gap: 4px; padding: 7px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div>
+      <h1>Mesai Takibi</h1>
+      <p>Haftalık 40 saat · Cumartesi normal · Pazar ×1.5</p>
+    </div>
+    <div class="year-nav">
+      <button onclick="changeYear(-1)" title="Önceki yıl">&#8249;</button>
+      <span id="yearLabel"></span>
+      <button onclick="changeYear(1)" title="Sonraki yıl">&#8250;</button>
+    </div>
+  </div>
+
+  <div class="year-summary">
+    <div class="ycard">
+      <div class="ycard-label">Yıllık net</div>
+      <div class="ycard-val neu" id="yNet">—</div>
+    </div>
+    <div class="ycard">
+      <div class="ycard-label">Toplam fazla</div>
+      <div class="ycard-val pos" id="yPos">—</div>
+    </div>
+    <div class="ycard">
+      <div class="ycard-label">Toplam eksik</div>
+      <div class="ycard-val neg" id="yNeg">—</div>
+    </div>
+    <div class="ycard">
+      <div class="ycard-label">Çalışılan gün</div>
+      <div class="ycard-val neu" id="yDays">—</div>
+    </div>
+  </div>
+
+  <div class="month-grid" id="monthGrid"></div>
+
+  <div class="detail" id="detailPanel">
+    <div class="detail-header">
+      <h2 id="detailTitle">—</h2>
+      <div class="detail-summary">
+        <div class="ds-item">
+          <div class="ds-label">Fazla</div>
+          <div class="ds-val pos" id="dPos">+0s 00dk</div>
+        </div>
+        <div class="ds-item">
+          <div class="ds-label">Eksik</div>
+          <div class="ds-val neg" id="dNeg">-0s 00dk</div>
+        </div>
+        <div class="ds-item">
+          <div class="ds-label">Net</div>
+          <div class="ds-val neu" id="dNet">0s 00dk</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-headers">
+      <span>Gün</span>
+      <span>Giriş → Çıkış</span>
+      <span class="right">Mola dk</span>
+      <span class="right">Tatil</span>
+      <span class="right">Fark</span>
+      <span></span>
+    </div>
+    <div class="day-list" id="dayList"></div>
+    <div class="info-line">Mola dakika cinsinden · Tatil ☀ işaretlenince o gün hesaba katılmaz · Pazar çalışması ×1.5 eklenir</div>
+  </div>
+
+</div>
+
+<script>
+const WORK_MIN = 8 * 60;
+const TR_MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const TR_DAYS_SHORT = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const STORE_KEY = 'mesai_v1';
+
+let curYear = new Date().getFullYear();
+let curMonth = new Date().getMonth();
+let db = {};
+
+function loadDb() {
+  try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { db = {}; }
+}
+function saveDb() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e) {}
+}
+
+function key(y, m, d) { return y + '-' + m + '-' + d; }
+
+function getDow(y, m, d) {
+  const dow = new Date(y, m, d).getDay();
+  return dow === 0 ? 6 : dow - 1;
+}
+function isSunday(y, m, d) { return getDow(y, m, d) === 6; }
+function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+function parseTime(str) {
+  if (!str || !str.trim()) return null;
+  const match = str.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+  const h = parseInt(match[1]), min = parseInt(match[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+function parseBreak(str) {
+  if (!str || !str.trim()) return 0;
+  const val = parseInt(str.trim());
+  return isNaN(val) || val < 0 ? 0 : val;
+}
+
+function calcDiff(entry, sunday) {
+  if (!entry || entry.holiday) return null;
+  const inMin = parseTime(entry.in);
+  const outMin = parseTime(entry.out);
+  if (inMin === null || outMin === null) return null;
+  let worked = outMin - inMin;
+  if (worked < 0) worked += 24 * 60;
+  const breakMin = parseBreak(entry.break);
+  const net = worked - breakMin;
+  if (sunday) return Math.round(net * 1.5);
+  return net - WORK_MIN;
+}
+
+function fmtMin(min, forceSign) {
+  const abs = Math.abs(min);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  const mStr = m < 10 ? '0' + m : '' + m;
+  const sign = min >= 0 ? '+' : '-';
+  return sign + h + 's ' + mStr + 'dk';
+}
+function fmtNet(min) {
+  if (min === 0) return '0s 00dk';
+  return fmtMin(min);
+}
+
+function getMonthStats(y, m) {
+  let pos = 0, neg = 0, worked = 0;
+  const days = getDaysInMonth(y, m);
+  for (let d = 1; d <= days; d++) {
+    const k = key(y, m, d);
+    const entry = db[k];
+    if (!entry || entry.holiday) continue;
+    const sunday = isSunday(y, m, d);
+    const diff = calcDiff(entry, sunday);
+    if (diff === null) continue;
+    worked++;
+    if (sunday) { pos += diff; }
+    else { if (diff > 0) pos += diff; else if (diff < 0) neg += diff; }
+  }
+  return { pos, neg, net: pos + neg, worked };
+}
+
+function getYearStats(y) {
+  let pos = 0, neg = 0, worked = 0;
+  for (let m = 0; m < 12; m++) {
+    const s = getMonthStats(y, m);
+    pos += s.pos; neg += s.neg; worked += s.worked;
+  }
+  return { pos, neg, net: pos + neg, worked };
+}
+
+function renderYearSummary() {
+  document.getElementById('yearLabel').textContent = curYear;
+  const s = getYearStats(curYear);
+  const netEl = document.getElementById('yNet');
+  netEl.textContent = fmtNet(s.net);
+  netEl.className = 'ycard-val ' + (s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : 'neu');
+  document.getElementById('yPos').textContent = fmtMin(s.pos);
+  document.getElementById('yNeg').textContent = fmtMin(s.neg);
+  document.getElementById('yDays').textContent = s.worked + ' gün';
+}
+
+function renderMonthGrid() {
+  const grid = document.getElementById('monthGrid');
+  grid.innerHTML = '';
+  let maxAbs = 0;
+  const stats = [];
+  for (let m = 0; m < 12; m++) {
+    const s = getMonthStats(curYear, m);
+    stats.push(s);
+    if (Math.abs(s.net) > maxAbs) maxAbs = Math.abs(s.net);
+  }
+  for (let m = 0; m < 12; m++) {
+    const s = stats[m];
+    const card = document.createElement('div');
+    card.className = 'mcard' + (m === curMonth ? ' active' : '');
+    card.onclick = () => { curMonth = m; renderMonthGrid(); renderDetail(); };
+    const netCls = s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : 'zero';
+    const netStr = s.worked === 0 ? '—' : fmtNet(s.net);
+    const barPct = maxAbs > 0 ? Math.round(Math.abs(s.net) / maxAbs * 100) : 0;
+    const barCls = s.net >= 0 ? 'pos' : 'neg';
+    card.innerHTML = `
+      <div class="mcard-top">
+        <span class="mcard-name">${TR_MONTHS[m]}</span>
+        <span class="mcard-days">${s.worked > 0 ? s.worked + ' gün' : ''}</span>
+      </div>
+      <div class="mcard-net ${netCls}">${netStr}</div>
+      <div class="mcard-bar"><div class="mcard-bar-fill ${barCls}" style="width:${barPct}%"></div></div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+function renderDetail() {
+  document.getElementById('detailTitle').textContent = TR_MONTHS[curMonth] + ' ' + curYear;
+  const list = document.getElementById('dayList');
+  list.innerHTML = '';
+  const days = getDaysInMonth(curYear, curMonth);
+  const today = new Date();
+
+  for (let d = 1; d <= days; d++) {
+    const dow = getDow(curYear, curMonth, d);
+    const sunday = isSunday(curYear, curMonth, d);
+    const k = key(curYear, curMonth, d);
+    const entry = db[k] || { in: '', out: '', break: '', holiday: false };
+    const isToday = today.getFullYear() === curYear && today.getMonth() === curMonth && today.getDate() === d;
+    const holiday = !!entry.holiday;
+
+    const diff = calcDiff(entry, sunday);
+    let diffHtml = '<span class="diff zero">—</span>';
+    if (diff !== null) {
+      const cls = sunday ? 'amber' : (diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero');
+      diffHtml = '<span class="diff ' + cls + '">' + fmtMin(diff) + '</span>';
+    }
+
+    const badge = sunday ? '<span class="badge">×1.5</span>' : '';
+    const holBadge = holiday ? '<span class="badge hol">Tatil</span>' : '';
+    const nameClass = 'day-name' + (isToday ? ' today' : '') + (sunday ? ' sunday-label' : '');
+    const rowClass = 'day-row' + (sunday ? ' sunday' : '') + (holiday ? ' holiday' : '');
+
+    const row = document.createElement('div');
+    row.className = rowClass;
+    row.dataset.key = k;
+    row.innerHTML = `
+      <span class="${nameClass}">${TR_DAYS_SHORT[dow]}, ${d} ${TR_MONTHS[curMonth].slice(0,3)}${badge}${holBadge}</span>
+      <div class="time-inp-wrap">
+        <input type="text" placeholder="09:00" maxlength="5" value="${entry.in || ''}" data-key="${k}" data-field="in" />
+        <span class="time-sep">→</span>
+        <input type="text" placeholder="18:00" maxlength="5" value="${entry.out || ''}" data-key="${k}" data-field="out" />
+      </div>
+      <input class="break-inp" type="number" placeholder="60" min="0" max="480" value="${entry.break || ''}" data-key="${k}" data-field="break" style="text-align:right" />
+      <div style="text-align:right">
+        <button class="holiday-btn${holiday ? ' active' : ''}" data-key="${k}" title="Tatil olarak işaretle">☀</button>
+      </div>
+      ${diffHtml}
+      <div class="row-actions">
+        <button class="clear-btn" data-key="${k}" title="Temizle">✕</button>
+      </div>
+    `;
+    list.appendChild(row);
+  }
+
+  list.addEventListener('input', onInput);
+  list.addEventListener('click', onClick);
+  updateDetailSummary();
+}
+
+function onInput(e) {
+  const inp = e.target;
+  if (!inp.dataset || !inp.dataset.key) return;
+  const k = inp.dataset.key;
+  const field = inp.dataset.field;
+  if (!db[k]) db[k] = { in: '', out: '', break: '', holiday: false };
+  db[k][field] = inp.value;
+  saveDb();
+
+  const row = inp.closest('.day-row');
+  const sunday = row.classList.contains('sunday');
+  const entry = db[k];
+  const diff = calcDiff(entry, sunday);
+  const diffEl = row.querySelector('.diff');
+  if (diff === null) {
+    diffEl.className = 'diff zero'; diffEl.textContent = '—';
+  } else {
+    const cls = sunday ? 'amber' : (diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero');
+    diffEl.className = 'diff ' + cls;
+    diffEl.textContent = fmtMin(diff);
+  }
+  updateDetailSummary();
+  renderMonthGrid();
+  renderYearSummary();
+}
+
+function onClick(e) {
+  const hBtn = e.target.closest('.holiday-btn');
+  const cBtn = e.target.closest('.clear-btn');
+
+  if (hBtn) {
+    const k = hBtn.dataset.key;
+    if (!db[k]) db[k] = { in: '', out: '', break: '', holiday: false };
+    db[k].holiday = !db[k].holiday;
+    saveDb();
+    renderDetail();
+    renderMonthGrid();
+    renderYearSummary();
+  }
+
+  if (cBtn) {
+    const k = cBtn.dataset.key;
+    db[k] = { in: '', out: '', break: '', holiday: false };
+    saveDb();
+    renderDetail();
+    renderMonthGrid();
+    renderYearSummary();
+  }
+}
+
+function updateDetailSummary() {
+  const s = getMonthStats(curYear, curMonth);
+  document.getElementById('dPos').textContent = fmtMin(s.pos);
+  document.getElementById('dNeg').textContent = fmtMin(s.neg);
+  const netEl = document.getElementById('dNet');
+  netEl.textContent = fmtNet(s.net);
+  netEl.className = 'ds-val ' + (s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : 'neu');
+}
+
+function changeYear(dir) {
+  curYear += dir;
+  renderYearSummary();
+  renderMonthGrid();
+  renderDetail();
+}
+
+loadDb();
+renderYearSummary();
+renderMonthGrid();
+renderDetail();
+</script>
+</body>
+</html>
