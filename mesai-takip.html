@@ -323,7 +323,7 @@ function renderHero(){
   else { big.innerHTML=sign+hm(r); }
   big.className='hero-big '+(left>0?'pos':left<0?'neg':'neu');
   document.getElementById('heroSub').textContent = ys.worked
-    ? `${ys.worked} gün kayıtlı · 1 izin günü = 8 saat`
+    ? `Toplam ${left<0?'−':''}${hm(Math.abs(left))} · ${ys.worked} gün kayıtlı · 1 izin günü = 8 saat`
     : 'PDF yükleyerek başla';
   document.getElementById('cEarned').textContent=fmtDays(ys.net);
   document.getElementById('cUsed').textContent=used?'−'+fmtDays(used):'0 gün';
