@@ -4,385 +4,508 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mesai Takip</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root {
-  --bg: #F5F4F0; --surface: #FFFFFF; --surface2: #EFEDE8;
-  --border: #E0DDD6; --border2: #C8C4BB;
-  --text: #1A1916; --text2: #6B6760; --text3: #A8A49E;
-  --green: #2D6A4F; --red: #9B2335; --amber: #7D4A00;
-  --holiday: #F0E6FF; --holiday-border: #C9A8FF; --holiday-text: #5B21B6;
-  --accent: #1A4E8A; --accent-bg: #E0EEFF;
-  --radius: 10px; --radius-sm: 6px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+:root{
+  --bg:#F5F4F0; --surface:#FFFFFF; --surface2:#F0EEE9;
+  --border:#E4E1DA; --border2:#CDC9C0;
+  --text:#1A1916; --text2:#66625B; --text3:#A5A19A;
+  --green:#2D6A4F; --green-bg:#E3F2E8;
+  --red:#A12A3A; --red-bg:#FBE7EA;
+  --amber:#8A5300; --amber-bg:#FFF1D1;
+  --violet:#5B21B6; --violet-bg:#F1E8FF;
+  --accent:#1A4E8A; --accent-bg:#E6EFFB;
+  --r:12px; --rs:8px;
+  --shadow:0 1px 2px rgba(0,0,0,.05);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-.shell { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.mono{font-family:'DM Mono',monospace}
+.shell{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+button{font-family:inherit}
 
-.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
-.header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
-.header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
-.year-nav { display: flex; align-items: center; gap: 8px; }
-.year-nav button { width: 30px; height: 30px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; font-size: 14px; color: var(--text2); display: flex; align-items: center; justify-content: center; }
-.year-nav button:hover { background: var(--surface2); }
-.year-nav span { font-size: 15px; font-weight: 500; min-width: 48px; text-align: center; }
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.header h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.h-right{display:flex;align-items:center;gap:10px}
+.year-nav{display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);overflow:hidden}
+.year-nav button{width:30px;height:32px;border:none;background:none;cursor:pointer;color:var(--text2);font-size:16px}
+.year-nav button:hover{background:var(--surface2)}
+.year-nav span{font-size:14px;font-weight:600;padding:0 4px;min-width:44px;text-align:center}
+.btn{height:32px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.primary:hover{background:#33312c}
+.btn.ghost{border-color:transparent;background:none;color:var(--text2)}
+.btn.ghost:hover{background:var(--surface2);color:var(--text)}
+.toast{font-size:13px;font-weight:500;margin:-6px 0 14px;min-height:0}
+.toast.ok{color:var(--green)} .toast.err{color:var(--red)}
 
-/* Drop zone */
-.dropzone { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 22px; text-align: center; cursor: pointer; transition: all 0.15s; margin-bottom: 24px; background: var(--surface); }
-.dropzone:hover { border-color: var(--accent); background: var(--accent-bg); }
-.dropzone.drag { border-color: var(--accent); background: var(--accent-bg); }
-.dropzone .dz-icon { font-size: 24px; margin-bottom: 6px; }
-.dropzone .dz-main { font-size: 14px; font-weight: 500; }
-.dropzone .dz-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
-.dz-msg { font-size: 13px; margin-top: 10px; font-weight: 500; }
-.dz-msg.ok { color: var(--green); }
-.dz-msg.err { color: var(--red); }
+/* Hero */
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+.hero-main{display:grid;grid-template-columns:1fr auto;gap:20px;padding:22px 24px;align-items:center}
+.hero-label{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:6px}
+.hero-big{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.05}
+.hero-big.pos{color:var(--green)} .hero-big.neg{color:var(--red)} .hero-big.neu{color:var(--text)}
+.hero-big small{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.hero-sub{font-size:13px;color:var(--text3);margin-top:6px}
+.calc{font-size:13px;min-width:230px}
+.calc-row{display:flex;justify-content:space-between;gap:18px;padding:5px 0;color:var(--text2)}
+.calc-row b{font-family:'DM Mono',monospace;font-weight:500;color:var(--text)}
+.calc-row.total{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;color:var(--text);font-weight:600}
+.calc-row.total b{font-weight:600}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 24px;background:var(--surface2);border-top:1px solid var(--border);flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 4px 3px 10px}
+.chip b{font-family:'DM Mono',monospace;font-weight:500;color:var(--accent)}
+.chip button{width:18px;height:18px;border:none;border-radius:50%;background:none;color:var(--text3);cursor:pointer;font-size:11px}
+.chip button:hover{background:var(--red-bg);color:var(--red)}
+.muted{font-size:12px;color:var(--text3)}
+.leave-form{display:none;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--border);flex-wrap:wrap;font-size:13px;color:var(--text2)}
+.leave-form.open{display:flex}
+.field{height:32px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;outline:none;padding:0 8px}
+.field:focus{border-color:var(--text)}
+.field.num{width:56px;text-align:center;font-family:'DM Mono',monospace}
+.lf-err{width:100%;font-size:12px;color:var(--red)}
 
-.year-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
-.ycard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
-.ycard-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-.ycard-val { font-size: 21px; font-weight: 600; font-family: 'DM Mono', monospace; }
-.ycard-val.pos { color: var(--green); } .ycard-val.neg { color: var(--red); } .ycard-val.neu { color: var(--text); }
+/* Months */
+.section-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px 2px}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:22px}
+.mtile{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;cursor:pointer;text-align:left;transition:border-color .12s;font-family:inherit;color:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:54px}
+.mtile:hover{border-color:var(--border2)}
+.mtile.active{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.mtile.blank{background:transparent;border-style:dashed}
+.mtile .mn{font-size:12px;font-weight:600;color:var(--text2)}
+.mtile .mv{font-size:13px;font-weight:500;font-family:'DM Mono',monospace;margin-top:2px}
+.mtile .mv.pos{color:var(--green)} .mtile .mv.neg{color:var(--red)} .mtile .mv.zero{color:var(--text3)}
 
-.month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
-.mcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow); }
-.mcard:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-.mcard.active { border-color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-.mcard-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-.mcard-name { font-size: 13px; font-weight: 500; }
-.mcard-days { font-size: 11px; color: var(--text3); }
-.mcard-net { font-size: 16px; font-weight: 600; font-family: 'DM Mono', monospace; }
-.mcard-net.pos { color: var(--green); } .mcard-net.neg { color: var(--red); } .mcard-net.zero { color: var(--text3); }
-.mcard-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 10px; overflow: hidden; }
-.mcard-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
-.mcard-bar-fill.pos { background: var(--green); } .mcard-bar-fill.neg { background: var(--red); }
+/* Detail */
+.detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;flex-wrap:wrap}
+.d-title{font-size:17px;font-weight:700}
+.d-meta{font-size:12px;color:var(--text3);margin-top:3px}
+.d-meta .pos{color:var(--green)} .d-meta .neg{color:var(--red)}
+.d-net{text-align:right}
+.d-net .lbl{font-size:12px;color:var(--text3)}
+.d-net .val{font-size:20px;font-weight:700;font-family:'DM Mono',monospace}
+.d-net .val.pos{color:var(--green)} .d-net .val.neg{color:var(--red)} .d-net .val.neu{color:var(--text3)}
+.d-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface2)}
+.cols{display:grid;grid-template-columns:1fr 64px 76px 96px 52px;gap:8px;width:100%;align-items:center}
+.d-bar .cols>span{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.r{text-align:right}
 
-.detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.detail-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
-.detail-header h2 { font-size: 16px; font-weight: 600; }
-.detail-summary { display: flex; gap: 18px; }
-.ds-item { text-align: right; }
-.ds-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
-.ds-val { font-size: 14px; font-weight: 600; font-family: 'DM Mono', monospace; }
-.ds-val.pos { color: var(--green); } .ds-val.neg { color: var(--red); } .ds-val.neu { color: var(--text); }
+.row{padding:6px 20px;border-bottom:1px solid var(--border);transition:background .1s}
+.row:last-child{border-bottom:none}
+.row:hover{background:#FAF9F6}
+.row.sunday{background:#FFFBF0}
+.row.holiday{background:var(--violet-bg)}
+.row.weekend-empty .dname{color:var(--text3)}
+.dname{font-size:13px;color:var(--text2)}
+.row.filled .dname{color:var(--text);font-weight:600}
+.dname .wd{display:inline-block;width:36px;color:var(--text3);font-weight:500}
+.row.filled .dname .wd{color:var(--text2)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;margin-left:6px;vertical-align:1px}
+.tag.sun{background:var(--amber-bg);color:var(--amber)}
+.tag.today{background:var(--accent-bg);color:var(--accent)}
 
-.col-headers { display: grid; grid-template-columns: 120px 62px 62px 1fr 50px; gap: 8px; padding: 8px 20px; background: var(--surface2); border-bottom: 1px solid var(--border); }
-.col-headers span { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
-.col-headers span.right { text-align: right; }
+.tin{width:100%;height:28px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font-size:13px;font-family:'DM Mono',monospace;text-align:right;outline:none;padding:0 6px}
+.tin:hover{border-color:var(--border)}
+.tin:focus{border-color:var(--text);background:var(--surface)}
+.tin.goal{color:var(--text3)}
+.tin::placeholder{color:#CFCBC4}
+.row.holiday .tin{opacity:.35;pointer-events:none}
 
-.day-list { display: flex; flex-direction: column; }
-.day-row { display: grid; grid-template-columns: 120px 62px 62px 1fr 50px; gap: 8px; align-items: center; padding: 7px 20px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
-.day-row:last-child { border-bottom: none; }
-.day-row:hover { background: var(--surface2); }
-.day-row.sunday { background: #FEFCF3; }
-.day-row.holiday { background: var(--holiday); }
-.day-row.holiday .hm-inp { opacity: 0.4; pointer-events: none; }
-.day-row.filled { border-left: 3px solid var(--border2); padding-left: 17px; }
-.day-row.filled .day-name { color: var(--text); font-weight: 500; }
-.day-row.filled.sunday { border-left-color: #D4A800; }
-.day-row.filled.pos-day { border-left-color: var(--green); }
-.day-row.filled.neg-day { border-left-color: var(--red); }
+.pill{display:inline-block;font-size:12px;font-weight:600;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:12px}
+.pill.pos{background:var(--green-bg);color:var(--green)}
+.pill.neg{background:var(--red-bg);color:var(--red)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.zero{color:var(--text3)}
+.pill.hol{background:var(--violet-bg);color:var(--violet);font-family:'DM Sans',sans-serif}
+.pill.none{color:#CFCBC4}
 
-.day-name { font-size: 12px; color: var(--text2); }
-.day-name.today { color: var(--text); font-weight: 600; }
-.day-name.sunday-label { color: var(--amber); }
+.acts{display:flex;justify-content:flex-end;gap:2px;opacity:0;transition:opacity .12s}
+.row:hover .acts,.row.holiday .acts{opacity:1}
+.ib{width:24px;height:24px;border:none;border-radius:6px;background:none;cursor:pointer;color:var(--text3);font-size:12px}
+.ib:hover{background:var(--surface2);color:var(--text)}
+.ib.hol.on{color:var(--violet);background:var(--violet-bg)}
+.ib.del:hover{color:var(--red);background:var(--red-bg)}
 
-.hm-inp { width: 56px; height: 28px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-size: 12px; font-family: 'DM Mono', monospace; text-align: center; outline: none; padding: 0 2px; }
-.hm-inp:focus { border-color: var(--text); background: var(--surface); }
-.hm-inp.soll { color: var(--text3); }
+.empty{padding:36px 20px;text-align:center;color:var(--text2);font-size:14px}
+.empty p{margin-bottom:12px}
+.legend{font-size:11px;color:var(--text3);padding:10px 20px;border-top:1px solid var(--border);line-height:1.6}
 
-.diff { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; text-align: right; padding-right: 4px; }
-.diff.pos { color: var(--green); } .diff.neg { color: var(--red); } .diff.zero { color: var(--text3); } .diff.amber { color: var(--amber); }
+/* Drag overlay */
+.drop-overlay{position:fixed;inset:0;background:rgba(26,78,138,.12);border:3px dashed var(--accent);display:none;align-items:center;justify-content:center;z-index:50;pointer-events:none}
+.drop-overlay div{background:var(--surface);padding:16px 26px;border-radius:var(--r);font-weight:600;color:var(--accent);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+body.dragging .drop-overlay{display:flex}
 
-.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
-.icon-btn { width: 22px; height: 22px; border: 1px solid transparent; border-radius: 4px; background: transparent; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; color: var(--text3); }
-.icon-btn:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
-.icon-btn.hol.active { border-color: var(--holiday-border); color: var(--holiday-text); background: var(--holiday); }
-.icon-btn.clear:hover { color: var(--red); }
-
-.badge { display: inline-block; font-size: 9px; font-weight: 600; padding: 1px 4px; border-radius: 3px; margin-left: 3px; vertical-align: middle; }
-.badge.sun { background: #FFF0CC; color: var(--amber); }
-.badge.hol { background: var(--holiday); color: var(--holiday-text); }
-
-.info-line { font-size: 11px; color: var(--text3); padding: 8px 20px; border-top: 1px solid var(--border); text-align: center; }
-
-@media (max-width: 600px) {
-  .year-summary { grid-template-columns: repeat(2, 1fr); }
-  .month-grid { grid-template-columns: repeat(2, 1fr); }
-  .col-headers, .day-row { grid-template-columns: 92px 50px 50px 1fr 44px; gap: 4px; padding: 7px 12px; }
-  .detail-summary { gap: 12px; }
+@media (max-width:620px){
+  .shell{padding:20px 12px 48px}
+  .header{flex-wrap:wrap}
+  .hero-main{grid-template-columns:1fr;padding:18px}
+  .hero-big{font-size:32px}
+  .calc{min-width:0}
+  .hero-foot,.leave-form{padding:10px 18px}
+  .months{grid-template-columns:repeat(4,1fr)}
+  .row,.d-bar{padding-left:12px;padding-right:12px}
+  .d-head{padding:16px 12px 12px}
+  .cols{grid-template-columns:1fr 54px 62px 84px 50px;gap:4px}
+  .acts{opacity:1}
+  .btn-label{display:none}
 }
 </style>
 </head>
 <body>
+<div class="drop-overlay"><div>📄 PDF'i bırak, otomatik okunsun</div></div>
 <div class="shell">
 
   <div class="header">
-    <div>
-      <h1>Mesai Takibi</h1>
-      <p>Aylık formu yükle, fazla mesai otomatik hesaplansın</p>
-    </div>
-    <div class="year-nav">
-      <button onclick="changeYear(-1)" title="Önceki yıl">&#8249;</button>
-      <span id="yearLabel"></span>
-      <button onclick="changeYear(1)" title="Sonraki yıl">&#8250;</button>
-    </div>
-  </div>
-
-  <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-    <div class="dz-icon">📄</div>
-    <div class="dz-main">PDF formunu buraya sürükle veya tıkla</div>
-    <div class="dz-sub">Aylık zaman raporu (Soll / Ist) otomatik okunur</div>
-    <div class="dz-msg" id="dzMsg"></div>
-  </div>
-  <input type="file" id="fileInput" accept="application/pdf" style="display:none" />
-
-  <div class="year-summary">
-    <div class="ycard"><div class="ycard-label">Yıllık net</div><div class="ycard-val neu" id="yNet">—</div></div>
-    <div class="ycard"><div class="ycard-label">Toplam fazla</div><div class="ycard-val pos" id="yPos">—</div></div>
-    <div class="ycard"><div class="ycard-label">Toplam eksik</div><div class="ycard-val neg" id="yNeg">—</div></div>
-    <div class="ycard"><div class="ycard-label">Çalışılan gün</div><div class="ycard-val neu" id="yDays">—</div></div>
-  </div>
-
-  <div class="month-grid" id="monthGrid"></div>
-
-  <div class="detail">
-    <div class="detail-header">
-      <h2 id="detailTitle">—</h2>
-      <div class="detail-summary">
-        <div class="ds-item"><div class="ds-label">Fazla</div><div class="ds-val pos" id="dPos">+0s 00dk</div></div>
-        <div class="ds-item"><div class="ds-label">Eksik</div><div class="ds-val neg" id="dNeg">-0s 00dk</div></div>
-        <div class="ds-item"><div class="ds-label">Net</div><div class="ds-val neu" id="dNet">0s 00dk</div></div>
+    <h1>Mesai Takibi</h1>
+    <div class="h-right">
+      <button class="btn" onclick="document.getElementById('fileInput').click()" title="Aylık zaman raporunu yükle (veya sayfaya sürükle)">📄 <span class="btn-label">PDF yükle</span></button>
+      <div class="year-nav">
+        <button onclick="changeYear(-1)" aria-label="Önceki yıl">‹</button>
+        <span id="yearLabel"></span>
+        <button onclick="changeYear(1)" aria-label="Sonraki yıl">›</button>
       </div>
     </div>
-    <div class="col-headers">
-      <span>Gün</span>
-      <span class="right">Soll</span>
-      <span class="right">Ist</span>
-      <span class="right">Fark</span>
-      <span></span>
+  </div>
+  <input type="file" id="fileInput" accept="application/pdf" style="display:none">
+  <div class="toast" id="toast"></div>
+
+  <!-- Hero: izin bakiyesi -->
+  <div class="hero">
+    <div class="hero-main">
+      <div>
+        <div class="hero-label" id="heroLabel">İzin bakiyen</div>
+        <div class="hero-big neu" id="heroBig">—</div>
+        <div class="hero-sub" id="heroSub"></div>
+      </div>
+      <div class="calc">
+        <div class="calc-row"><span>Mesaiden kazanılan</span><b id="cEarned">—</b></div>
+        <div class="calc-row"><span>Kullanılan izin</span><b id="cUsed">—</b></div>
+        <div class="calc-row total"><span>Kalan</span><b id="cLeft">—</b></div>
+      </div>
     </div>
-    <div class="day-list" id="dayList"></div>
-    <div class="info-line">Soll = hedef · Ist = gerçekleşen (mola düşülmüş) · Fark = Ist − Soll · Pazar ×1.5 · ☀ tatil hesaba katılmaz</div>
+    <div class="hero-foot">
+      <div class="chips" id="leaveChips"></div>
+      <button class="btn" id="leaveToggle" onclick="toggleLeaveForm()">＋ İzin kullandım</button>
+    </div>
+    <div class="leave-form" id="leaveForm">
+      <input type="date" class="field" id="lfDate" title="Tarih (isteğe bağlı)">
+      <input type="number" class="field num" id="lfDays" min="0" step="1" placeholder="0"> gün
+      <input type="text" class="field num" id="lfHours" maxlength="5" placeholder="0:00"> saat
+      <button class="btn primary" onclick="addLeave()">Kaydet</button>
+      <button class="btn ghost" onclick="toggleLeaveForm(false)">Vazgeç</button>
+      <div class="lf-err" id="lfErr"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Aylar</div>
+  <div class="months" id="months"></div>
+
+  <div class="detail">
+    <div class="d-head">
+      <div>
+        <div class="d-title" id="dTitle">—</div>
+        <div class="d-meta" id="dMeta"></div>
+      </div>
+      <div class="d-net">
+        <div class="lbl">Bu ay net</div>
+        <div class="val neu" id="dNet">—</div>
+      </div>
+    </div>
+    <div class="d-bar">
+      <div class="cols">
+        <span>Gün</span><span class="r">Hedef</span><span class="r">Çalışılan</span><span class="r">Fark</span><span></span>
+      </div>
+    </div>
+    <div id="dayList"></div>
+    <div class="d-bar" style="border-bottom:none;justify-content:center">
+      <button class="btn ghost" id="showAllBtn" onclick="toggleShowAll()"></button>
+    </div>
+    <div class="legend">
+      Çalışılan = formdaki "Ist" (mola düşülmüş) · Hedef = "Soll" · Pazar çalışması ×1.5 sayılır · ☀ ile işaretlenen tatil günü hesaba katılmaz · 1 izin günü = 8 saat
+    </div>
   </div>
 
 </div>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const TR_MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const TR_DAYS = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
-const DE_MONTHS = {'Januar':0,'Februar':1,'März':2,'April':3,'Mai':4,'Juni':5,'Juli':6,'August':7,'September':8,'Oktober':9,'November':10,'Dezember':11};
-const STORE_KEY = 'mesai_v2';
+const TR_MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const TR_DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const DE_MONTHS={'Januar':0,'Februar':1,'März':2,'April':3,'Mai':4,'Juni':5,'Juli':6,'August':7,'September':8,'Oktober':9,'November':10,'Dezember':11};
+const STORE_KEY='mesai_v2';      // eski verilerle aynı anahtar — değiştirme
+const LEAVE_KEY='mesai_izin_v1';
+const DAY_MIN=480;
 
-let curYear = new Date().getFullYear();
-let curMonth = new Date().getMonth();
-let db = {};
+let curYear=new Date().getFullYear();
+let curMonth=new Date().getMonth();
+let showAll=false;
+let db={}, leaves={};
 
-function loadDb(){ try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ db = {}; } }
-function saveDb(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){} }
-
-function key(y,m,d){ return y+'-'+m+'-'+d; }
-function getDow(y,m,d){ const w=new Date(y,m,d).getDay(); return w===0?6:w-1; }
-function isSunday(y,m,d){ return getDow(y,m,d)===6; }
-function getDaysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
-
-function parseHM(str){
-  if(str===''||str==null) return null;
-  const m=String(str).trim().match(/^(\d{1,2}):(\d{2})$/);
-  if(!m) return null;
-  const h=parseInt(m[1]), mm=parseInt(m[2]);
-  if(mm>59) return null;
-  return h*60+mm;
+/* ---- storage ---- */
+function loadAll(){
+  try{db=JSON.parse(localStorage.getItem(STORE_KEY))||{}}catch(e){db={}}
+  try{leaves=JSON.parse(localStorage.getItem(LEAVE_KEY))||{}}catch(e){leaves={}}
 }
-function fmtHM(min){
-  if(min==null) return '';
-  const h=Math.floor(min/60), m=min%60;
-  return h+':'+(m<10?'0'+m:m);
-}
-function fmtDiff(min){
-  const a=Math.abs(min), h=Math.floor(a/60), m=a%60;
-  return (min>=0?'+':'-')+h+'s '+(m<10?'0'+m:m)+'dk';
-}
-function fmtNet(min){ return min===0 ? '0s 00dk' : fmtDiff(min); }
+function saveDb(){try{localStorage.setItem(STORE_KEY,JSON.stringify(db))}catch(e){}}
+function saveLeaves(){try{localStorage.setItem(LEAVE_KEY,JSON.stringify(leaves))}catch(e){}}
 
-function calcDiff(entry, sunday){
-  if(!entry || entry.holiday) return null;
-  if(entry.ist==null) return null;
-  const soll = entry.soll==null ? (sunday?0:480) : entry.soll;
-  if(sunday) return Math.round(entry.ist*1.5);
-  return entry.ist - soll;
+/* ---- helpers ---- */
+function key(y,m,d){return y+'-'+m+'-'+d}
+function getDow(y,m,d){const w=new Date(y,m,d).getDay();return w===0?6:w-1}
+function isSunday(y,m,d){return getDow(y,m,d)===6}
+function daysIn(y,m){return new Date(y,m+1,0).getDate()}
+function parseHM(s){
+  if(s===''||s==null)return null;
+  const m=String(s).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m||+m[2]>59)return null;
+  return +m[1]*60 + +m[2];
 }
+function parseHours(s){
+  s=(s||'').trim(); if(s==='')return 0;
+  if(/^\d{1,3}$/.test(s))return +s*60;
+  const m=s.match(/^(\d{1,3}):(\d{2})$/);
+  if(!m||+m[2]>59)return null;
+  return +m[1]*60 + +m[2];
+}
+function fmtHM(min){if(min==null)return'';const h=Math.floor(min/60),m=min%60;return h+':'+(m<10?'0'+m:m)}
+function hm(abs){const h=Math.floor(abs/60),m=abs%60;return h+'s '+(m<10?'0'+m:m)+'dk'}
+function fmtDiff(min){return (min>=0?'+':'−')+hm(Math.abs(min))}
+function fmtNet(min){return min===0?'0s 00dk':fmtDiff(min)}
+function fmtDays(min,withSign){
+  const sign=min<0?'−':(withSign&&min>0?'+':'');
+  const a=Math.abs(min), d=Math.floor(a/DAY_MIN), r=a%DAY_MIN;
+  if(a===0)return '0 gün';
+  if(d===0)return sign+hm(r);
+  if(r===0)return sign+d+' gün';
+  return sign+d+' gün '+hm(r);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-function getMonthStats(y,m){
+/* ---- calc ---- */
+function calcDiff(e,sun){
+  if(!e||e.holiday||e.ist==null)return null;
+  const soll=e.soll==null?(sun?0:480):e.soll;
+  if(sun)return Math.round(e.ist*1.5);
+  return e.ist-soll;
+}
+function monthStats(y,m){
   let pos=0,neg=0,worked=0;
-  const days=getDaysInMonth(y,m);
-  for(let d=1;d<=days;d++){
-    const e=db[key(y,m,d)];
-    if(!e || e.holiday) continue;
-    const diff=calcDiff(e, isSunday(y,m,d));
-    if(diff==null) continue;
+  for(let d=1;d<=daysIn(y,m);d++){
+    const e=db[key(y,m,d)]; const sun=isSunday(y,m,d);
+    const diff=calcDiff(e,sun); if(diff==null)continue;
     worked++;
-    if(isSunday(y,m,d)){ pos+=diff; }
-    else { if(diff>0) pos+=diff; else if(diff<0) neg+=diff; }
+    if(sun||diff>0)pos+=diff; else neg+=diff;
   }
   return {pos,neg,net:pos+neg,worked};
 }
-function getYearStats(y){
+function yearStats(y){
   let pos=0,neg=0,worked=0;
-  for(let m=0;m<12;m++){ const s=getMonthStats(y,m); pos+=s.pos;neg+=s.neg;worked+=s.worked; }
+  for(let m=0;m<12;m++){const s=monthStats(y,m);pos+=s.pos;neg+=s.neg;worked+=s.worked}
   return {pos,neg,net:pos+neg,worked};
 }
+function usedLeave(y){return (leaves[y]||[]).reduce((s,l)=>s+l.min,0)}
 
-function renderYearSummary(){
+/* ---- render: hero ---- */
+function renderHero(){
   document.getElementById('yearLabel').textContent=curYear;
-  const s=getYearStats(curYear);
-  const n=document.getElementById('yNet');
-  n.textContent=fmtNet(s.net); n.className='ycard-val '+(s.net>0?'pos':s.net<0?'neg':'neu');
-  document.getElementById('yPos').textContent=fmtDiff(s.pos);
-  document.getElementById('yNeg').textContent=fmtDiff(s.neg);
-  document.getElementById('yDays').textContent=s.worked+' gün';
+  const ys=yearStats(curYear), used=usedLeave(curYear), left=ys.net-used;
+  document.getElementById('heroLabel').textContent=curYear+' izin bakiyen';
+  const big=document.getElementById('heroBig');
+  const a=Math.abs(left), d=Math.floor(a/DAY_MIN), r=a%DAY_MIN, sign=left<0?'−':'';
+  if(ys.worked===0&&used===0){ big.innerHTML='—'; }
+  else if(d>0){ big.innerHTML=sign+d+' gün'+(r?` <small>${hm(r)}</small>`:''); }
+  else { big.innerHTML=sign+hm(r); }
+  big.className='hero-big '+(left>0?'pos':left<0?'neg':'neu');
+  document.getElementById('heroSub').textContent = ys.worked
+    ? `${ys.worked} gün kayıtlı · 1 izin günü = 8 saat`
+    : 'PDF yükleyerek başla';
+  document.getElementById('cEarned').textContent=fmtDays(ys.net);
+  document.getElementById('cUsed').textContent=used?'−'+fmtDays(used):'0 gün';
+  document.getElementById('cLeft').textContent=fmtDays(left);
+
+  const chips=document.getElementById('leaveChips'); chips.innerHTML='';
+  const items=(leaves[curYear]||[]).map((x,i)=>({...x,i})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(!items.length){chips.innerHTML='<span class="muted">Bu yıl kullanılan izin yok</span>'}
+  items.forEach(x=>{
+    let ds='Tarihsiz';
+    if(x.date){const p=x.date.split('-');ds=(+p[2])+' '+TR_MONTHS[+p[1]-1].slice(0,3)}
+    const c=document.createElement('span'); c.className='chip';
+    c.innerHTML=`${esc(ds)} <b>${fmtDays(x.min)}</b><button title="Sil" onclick="delLeave(${x.i})">✕</button>`;
+    chips.appendChild(c);
+  });
 }
 
-function renderMonthGrid(){
-  const grid=document.getElementById('monthGrid'); grid.innerHTML='';
-  let maxAbs=0; const stats=[];
-  for(let m=0;m<12;m++){ const s=getMonthStats(curYear,m); stats.push(s); if(Math.abs(s.net)>maxAbs) maxAbs=Math.abs(s.net); }
+/* ---- render: months ---- */
+function renderMonths(){
+  const el=document.getElementById('months'); el.innerHTML='';
   for(let m=0;m<12;m++){
-    const s=stats[m];
-    const c=document.createElement('div');
-    c.className='mcard'+(m===curMonth?' active':'');
-    c.onclick=()=>{ curMonth=m; renderMonthGrid(); renderDetail(); };
-    const netCls=s.net>0?'pos':s.net<0?'neg':'zero';
-    const netStr=s.worked===0?'—':fmtNet(s.net);
-    const pct=maxAbs>0?Math.round(Math.abs(s.net)/maxAbs*100):0;
-    c.innerHTML=`<div class="mcard-top"><span class="mcard-name">${TR_MONTHS[m]}</span><span class="mcard-days">${s.worked>0?s.worked+' gün':''}</span></div>
-      <div class="mcard-net ${netCls}">${netStr}</div>
-      <div class="mcard-bar"><div class="mcard-bar-fill ${s.net>=0?'pos':'neg'}" style="width:${pct}%"></div></div>`;
-    grid.appendChild(c);
+    const s=monthStats(curYear,m);
+    const b=document.createElement('button');
+    b.className='mtile'+(m===curMonth?' active':'')+(s.worked?'':' blank');
+    const cls=s.net>0?'pos':s.net<0?'neg':'zero';
+    b.innerHTML=`<div class="mn">${TR_MONTHS[m].slice(0,3)}</div><div class="mv ${s.worked?cls:'zero'}">${s.worked?fmtNet(s.net):'—'}</div>`;
+    b.onclick=()=>{curMonth=m;showAll=false;renderMonths();renderDetail()};
+    el.appendChild(b);
   }
 }
 
+/* ---- render: detail ---- */
+function pillHtml(e,sun){
+  if(e&&e.holiday)return '<span class="pill hol">Tatil</span>';
+  const diff=calcDiff(e,sun);
+  if(diff==null)return '<span class="pill none">—</span>';
+  const cls=sun?'amber':diff>0?'pos':diff<0?'neg':'zero';
+  return `<span class="pill ${cls}">${fmtDiff(diff)}</span>`;
+}
+function renderDetailHead(){
+  const s=monthStats(curYear,curMonth);
+  document.getElementById('dTitle').textContent=TR_MONTHS[curMonth]+' '+curYear;
+  document.getElementById('dMeta').innerHTML = s.worked
+    ? `${s.worked} gün · fazla <span class="pos">${fmtDiff(s.pos)}</span> · eksik <span class="neg">${fmtDiff(s.neg)}</span>`
+    : 'Kayıt yok';
+  const n=document.getElementById('dNet');
+  n.textContent=s.worked?fmtNet(s.net):'—';
+  n.className='val '+(s.net>0?'pos':s.net<0?'neg':'neu');
+}
 function renderDetail(){
-  document.getElementById('detailTitle').textContent=TR_MONTHS[curMonth]+' '+curYear;
+  renderDetailHead();
   const list=document.getElementById('dayList'); list.innerHTML='';
-  const days=getDaysInMonth(curYear,curMonth);
-  const t=new Date();
-  for(let d=1;d<=days;d++){
-    const dow=getDow(curYear,curMonth,d), sun=isSunday(curYear,curMonth,d);
-    const k=key(curYear,curMonth,d);
-    const e=db[k]||{soll:null,ist:null,holiday:false};
-    const today=t.getFullYear()===curYear&&t.getMonth()===curMonth&&t.getDate()===d;
-    const hol=!!e.holiday;
-    const diff=calcDiff(e,sun);
-    let diffHtml='<span class="diff zero">—</span>';
-    if(diff!=null){ const cls=sun?'amber':(diff>0?'pos':diff<0?'neg':'zero'); diffHtml=`<span class="diff ${cls}">${fmtDiff(diff)}</span>`; }
-    const badge=sun?'<span class="badge sun">×1.5</span>':'';
-    const holB=hol?'<span class="badge hol">Tatil</span>':'';
-    const nameCls='day-name'+(today?' today':'')+(sun?' sunday-label':'');
-    const sollDefault = sun?0:480;
-    const sollVal = e.soll==null ? '' : fmtHM(e.soll);
+  const today=new Date();
+  let shown=0;
+  for(let d=1;d<=daysIn(curYear,curMonth);d++){
+    const k=key(curYear,curMonth,d), e=db[k], sun=isSunday(curYear,curMonth,d), dow=getDow(curYear,curMonth,d);
+    const filled=!!(e&&(e.ist!=null||e.holiday));
+    if(!showAll&&!filled)continue;
+    shown++;
+    const isToday=today.getFullYear()===curYear&&today.getMonth()===curMonth&&today.getDate()===d;
     const row=document.createElement('div');
-    const filled = e.ist!=null && !hol;
-    const diffCls = diff==null?'':(sun?'':diff>0?' pos-day':diff<0?' neg-day':'');
-    row.className='day-row'+(sun?' sunday':'')+(hol?' holiday':'')+(filled?' filled'+diffCls:'');
-    row.dataset.key=k;
-    row.innerHTML=`
-      <span class="${nameCls}">${TR_DAYS[dow]}, ${d} ${TR_MONTHS[curMonth].slice(0,3)}${badge}${holB}</span>
-      <input class="hm-inp soll" type="text" placeholder="${fmtHM(sollDefault)}" maxlength="5" value="${sollVal}" data-key="${k}" data-field="soll" style="text-align:right"/>
-      <input class="hm-inp" type="text" placeholder="—" maxlength="5" value="${e.ist==null?'':fmtHM(e.ist)}" data-key="${k}" data-field="ist" style="text-align:right"/>
-      ${diffHtml}
-      <div class="row-actions">
-        <button class="icon-btn hol${hol?' active':''}" data-key="${k}" title="Tatil">☀</button>
-        <button class="icon-btn clear" data-key="${k}" title="Temizle">✕</button>
-      </div>`;
+    row.className='row'+(sun?' sunday':'')+(e&&e.holiday?' holiday':'')+(e&&e.ist!=null&&!e.holiday?' filled':'')+(dow>=5&&!filled?' weekend-empty':'');
+    row.dataset.key=k; row.dataset.sun=sun?'1':'';
+    row.innerHTML=`<div class="cols">
+      <div class="dname"><span class="wd">${TR_DAYS[dow]}</span>${d} ${TR_MONTHS[curMonth].slice(0,3)}${sun?'<span class="tag sun">×1.5</span>':''}${isToday?'<span class="tag today">bugün</span>':''}</div>
+      <input class="tin goal" data-f="soll" maxlength="5" placeholder="${sun?'0:00':'8:00'}" value="${e&&e.soll!=null&&e.soll!==(sun?0:480)?fmtHM(e.soll):''}">
+      <input class="tin" data-f="ist" maxlength="5" placeholder="—" value="${e&&e.ist!=null?fmtHM(e.ist):''}">
+      <div class="r diffcell">${pillHtml(e,sun)}</div>
+      <div class="acts">
+        <button class="ib hol${e&&e.holiday?' on':''}" title="Tatil olarak işaretle">☀</button>
+        <button class="ib del" title="Günü temizle">✕</button>
+      </div></div>`;
     list.appendChild(row);
   }
-  list.oninput=onInput;
-  list.onclick=onClick;
-  updateDetailSummary();
+  if(!shown){
+    list.innerHTML=`<div class="empty"><p>${TR_MONTHS[curMonth]} için kayıt yok.</p>
+      <button class="btn" onclick="document.getElementById('fileInput').click()">📄 PDF yükle</button>
+      <button class="btn ghost" onclick="toggleShowAll(true)">Elle gir</button></div>`;
+  }
+  const btn=document.getElementById('showAllBtn');
+  btn.textContent=showAll?'Sadece kayıtlı günleri göster':'Tüm günleri göster (elle giriş)';
+  btn.parentElement.style.display=shown||showAll?'flex':'none';
 }
 
-function onInput(e){
-  const inp=e.target; if(!inp.dataset||!inp.dataset.field) return;
-  const k=inp.dataset.key, f=inp.dataset.field;
-  if(!db[k]) db[k]={soll:null,ist:null,holiday:false};
-  db[k][f]=parseHM(inp.value);
+/* ---- events ---- */
+document.getElementById('dayList').addEventListener('input',ev=>{
+  const inp=ev.target; if(!inp.dataset.f)return;
+  const row=inp.closest('.row'), k=row.dataset.key, sun=!!row.dataset.sun;
+  if(!db[k])db[k]={soll:null,ist:null,holiday:false};
+  db[k][inp.dataset.f]=parseHM(inp.value);
   saveDb();
-  const row=inp.closest('.day-row'); const sun=row.classList.contains('sunday');
-  const diff=calcDiff(db[k],sun); const el=row.querySelector('.diff');
-  if(diff==null){ el.className='diff zero'; el.textContent='—'; }
-  else { const cls=sun?'amber':(diff>0?'pos':diff<0?'neg':'zero'); el.className='diff '+cls; el.textContent=fmtDiff(diff); }
-  const filled2=db[k].ist!=null&&!db[k].holiday;
-  row.classList.toggle('filled',filled2);
-  row.classList.toggle('pos-day',filled2&&!sun&&diff!=null&&diff>0);
-  row.classList.toggle('neg-day',filled2&&!sun&&diff!=null&&diff<0);
-  updateDetailSummary(); renderMonthGrid(); renderYearSummary();
+  const e=db[k];
+  row.querySelector('.diffcell').innerHTML=pillHtml(e,sun);
+  row.classList.toggle('filled',e.ist!=null&&!e.holiday);
+  renderDetailHead(); renderMonths(); renderHero();
+});
+document.getElementById('dayList').addEventListener('click',ev=>{
+  const b=ev.target.closest('.ib'); if(!b)return;
+  const k=b.closest('.row').dataset.key;
+  if(b.classList.contains('hol')){
+    if(!db[k])db[k]={soll:null,ist:null,holiday:false};
+    db[k].holiday=!db[k].holiday;
+  } else {
+    delete db[k];
+  }
+  saveDb(); renderAll();
+});
+
+function toggleShowAll(v){showAll=v===undefined?!showAll:v;renderDetail()}
+function changeYear(d){curYear+=d;showAll=false;renderAll()}
+function renderAll(){renderHero();renderMonths();renderDetail()}
+
+/* ---- leave ---- */
+function toggleLeaveForm(open){
+  const f=document.getElementById('leaveForm');
+  const o=open===undefined?!f.classList.contains('open'):open;
+  f.classList.toggle('open',o);
+  document.getElementById('lfErr').textContent='';
+  if(o)document.getElementById('lfDays').focus();
+}
+function addLeave(){
+  const err=document.getElementById('lfErr'); err.textContent='';
+  const date=document.getElementById('lfDate').value;
+  const dr=document.getElementById('lfDays').value.trim();
+  const days=dr===''?0:parseInt(dr,10);
+  const hrs=parseHours(document.getElementById('lfHours').value);
+  if(isNaN(days)||days<0){err.textContent='Gün sayısı geçersiz.';return}
+  if(hrs===null){err.textContent='Saati 4 veya 3:30 şeklinde yaz.';return}
+  const min=days*DAY_MIN+hrs;
+  if(min<=0){err.textContent='Gün veya saat gir.';return}
+  const y=date?parseInt(date.slice(0,4),10):curYear;
+  (leaves[y]=leaves[y]||[]).push({date:date||'',min});
+  saveLeaves();
+  ['lfDate','lfDays','lfHours'].forEach(id=>document.getElementById(id).value='');
+  toggleLeaveForm(false);
+  curYear=y; renderAll();
+}
+function delLeave(i){
+  if(!leaves[curYear])return;
+  leaves[curYear].splice(i,1); saveLeaves(); renderHero();
 }
 
-function onClick(e){
-  const h=e.target.closest('.icon-btn.hol'), c=e.target.closest('.icon-btn.clear');
-  if(h){ const k=h.dataset.key; if(!db[k]) db[k]={soll:null,ist:null,holiday:false}; db[k].holiday=!db[k].holiday; saveDb(); renderDetail(); renderMonthGrid(); renderYearSummary(); }
-  if(c){ const k=c.dataset.key; delete db[k]; saveDb(); renderDetail(); renderMonthGrid(); renderYearSummary(); }
+/* ---- PDF ---- */
+const PDF_RE=/(\d{1,2})\s*\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})\s+Soll\s*:\s*(\d+:\d+)[\s|]*Ist\s*:\s*(\d+:\d+)/g;
+let toastTimer;
+function toast(msg,cls){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(cls||'');
+  clearTimeout(toastTimer); if(cls==='ok')toastTimer=setTimeout(()=>{t.textContent='';t.className='toast'},5000);
 }
-
-function updateDetailSummary(){
-  const s=getMonthStats(curYear,curMonth);
-  document.getElementById('dPos').textContent=fmtDiff(s.pos);
-  document.getElementById('dNeg').textContent=fmtDiff(s.neg);
-  const n=document.getElementById('dNet'); n.textContent=fmtNet(s.net); n.className='ds-val '+(s.net>0?'pos':s.net<0?'neg':'neu');
-}
-
-function changeYear(d){ curYear+=d; renderYearSummary(); renderMonthGrid(); renderDetail(); }
-
-/* ---- PDF parsing ---- */
-const PDF_RE = /(\d{1,2})\s*\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})\s+Soll\s*:\s*(\d+:\d+)[\s|]*Ist\s*:\s*(\d+:\d+)/g;
-
 async function handleFile(file){
-  const msg=document.getElementById('dzMsg');
-  if(!file || file.type!=='application/pdf'){ msg.className='dz-msg err'; msg.textContent='Lütfen bir PDF dosyası seç.'; return; }
-  msg.className='dz-msg'; msg.textContent='Okunuyor…';
+  if(!file||file.type!=='application/pdf'){toast('Lütfen bir PDF dosyası seç.','err');return}
+  toast('Okunuyor…');
   try{
-    const buf=await file.arrayBuffer();
-    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
     let text='';
     for(let i=1;i<=pdf.numPages;i++){
-      const page=await pdf.getPage(i);
-      const content=await page.getTextContent();
-      text+=content.items.map(it=>it.str).join(' ')+' ';
+      const c=await (await pdf.getPage(i)).getTextContent();
+      text+=c.items.map(it=>it.str).join(' ')+' ';
     }
     text=text.replace(/\s+/g,' ');
     PDF_RE.lastIndex=0;
-    let mm, count=0, lastY=null, lastM=null;
-    while((mm=PDF_RE.exec(text))!==null){
-      const d=parseInt(mm[1]), mon=DE_MONTHS[mm[2]], yr=parseInt(mm[3]);
-      const soll=parseHM(mm[4]), ist=parseHM(mm[5]);
-      const k=key(yr,mon,d);
-      const prev=db[k]||{};
-      db[k]={soll:soll, ist:ist, holiday:prev.holiday||false};
-      count++; lastY=yr; lastM=mon;
+    let m,count=0,ly=null,lm=null;
+    while((m=PDF_RE.exec(text))!==null){
+      const d=+m[1],mon=DE_MONTHS[m[2]],y=+m[3],k=key(y,mon,d);
+      db[k]={soll:parseHM(m[4]),ist:parseHM(m[5]),holiday:(db[k]&&db[k].holiday)||false};
+      count++;ly=y;lm=mon;
     }
-    if(count===0){ msg.className='dz-msg err'; msg.textContent='Bu PDF\'te tanınan bir kayıt bulunamadı.'; return; }
-    saveDb();
-    if(lastY!=null){ curYear=lastY; curMonth=lastM; }
-    renderYearSummary(); renderMonthGrid(); renderDetail();
-    msg.className='dz-msg ok'; msg.textContent=`✓ ${count} gün okundu — ${TR_MONTHS[curMonth]} ${curYear}`;
-  }catch(err){
-    msg.className='dz-msg err'; msg.textContent='Okuma hatası: '+err.message;
-  }
+    if(!count){toast("Bu PDF'te tanınan kayıt bulunamadı.",'err');return}
+    saveDb(); curYear=ly; curMonth=lm; showAll=false; renderAll();
+    toast(`✓ ${TR_MONTHS[lm]} ${ly}: ${count} gün okundu`,'ok');
+  }catch(e){toast('Okuma hatası: '+e.message,'err')}
 }
-
-const dz=document.getElementById('dropzone');
 const fi=document.getElementById('fileInput');
-fi.addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); fi.value=''; });
-['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('drag'); }));
-['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('drag'); }));
-dz.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+fi.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0]);fi.value=''});
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;document.body.classList.add('dragging')});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('dragleave',e=>{e.preventDefault();if(--dragDepth<=0){dragDepth=0;document.body.classList.remove('dragging')}});
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;document.body.classList.remove('dragging');const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+document.getElementById('lfHours').addEventListener('keydown',e=>{if(e.key==='Enter')addLeave()});
 
-loadDb(); renderYearSummary(); renderMonthGrid(); renderDetail();
+loadAll(); renderAll();
 </script>
 </body>
 </html>
